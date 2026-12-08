@@ -105,3 +105,4 @@ try {
   if (editor) await payload.delete({ collection: 'users', id: editor.id })
   await payload.destroy()
 }
+process.exit(0);
