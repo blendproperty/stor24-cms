@@ -9,13 +9,16 @@ services:
       - DATABASE_URI=${DATABASE_URI}
       - SENDGRID_API_KEY=${SENDGRID_API_KEY}
       - EMAIL_FROM=${EMAIL_FROM}
+      - CMS_ACCESS_ISSUER=${CMS_ACCESS_ISSUER:-}
+      - CMS_ACCESS_AUDIENCE=${CMS_ACCESS_AUDIENCE:-}
+      - CMS_EDITOR_HOST=${CMS_EDITOR_HOST:-}
     volumes:
       - stor24_media:/app/media
     networks:
       - root_default
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.stor24-cms.rule=Host(`cms.stor24.co.za`)"
+      - "traefik.http.routers.stor24-cms.rule=Host(`cms.stor24.co.za`) || Host(`${CMS_EDITOR_HOST:-cms.stor24.co.za}`)"
       - "traefik.http.routers.stor24-cms.entrypoints=websecure"
       - "traefik.http.routers.stor24-cms.tls=true"
       - "traefik.http.routers.stor24-cms.tls.certresolver=${STOR24_CERT_RESOLVER:-mytlschallenge}"

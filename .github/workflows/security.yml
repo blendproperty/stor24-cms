@@ -148,6 +148,12 @@ jobs:
           PAYLOAD_SECRET: synthetic-ci-security-secret-at-least-32-characters
           DATABASE_URI: postgresql://stage_runtime:synthetic-runtime-only@localhost:55481/cms_baseline_replay_ci
         run: npm run test:security:integration
+      - name: Verify mandatory editor MFA against disposable PostgreSQL
+        env:
+          CMS_SECURITY_DB_TEST: isolated-ci
+          PAYLOAD_SECRET: synthetic-ci-security-secret-at-least-32-characters
+          DATABASE_URI: postgresql://stage_runtime:synthetic-runtime-only@localhost:55481/cms_baseline_replay_ci
+        run: npx --no-install tsx scripts/test-cms-admin-mfa.mjs
       - name: Exercise role-bound policies on CMS posts in disposable staging
         env:
           DB_ROLE_TEST: isolated-ci

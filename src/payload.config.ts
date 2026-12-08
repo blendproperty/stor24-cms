@@ -1,4 +1,5 @@
 import { published } from "./access";
+import { cmsAdminMfaConfig, createCmsAdminMfa } from "./admin-mfa";
 import { searchIndexing } from "./fields/search-indexing";
 import { cmsEmail } from "./email";
 import { buildConfig } from "payload";
@@ -27,12 +28,17 @@ if (!secret) throw new Error("PAYLOAD_SECRET environment variable is required");
 const dbUri = process.env.DATABASE_URI;
 if (!dbUri) throw new Error("DATABASE_URI environment variable is required");
 
+const accessConfig = cmsAdminMfaConfig(process.env);
+const adminMfa = accessConfig && createCmsAdminMfa(accessConfig);
+
 const publicRead = () => true;
 const adminOnly = ({ req: { user } }: any) => !!user;
 
 export default buildConfig({
   sharp,
   serverURL: "https://cms.stor24.co.za",
+  csrf: accessConfig ? [accessConfig.editorOrigin] : [],
+  onInit: adminMfa?.onInit,
   email: cmsEmail,
   admin: {
     user: "users",
@@ -82,6 +88,7 @@ export default buildConfig({
         update: adminOnly,
         delete: adminOnly,
       },
+      hooks: adminMfa ? { beforeLogin: [adminMfa.beforeLogin] } : undefined,
       fields: [],
     },
     {
